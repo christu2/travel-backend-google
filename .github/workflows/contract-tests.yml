@@ -42,7 +42,7 @@ jobs:
 
       - name: Run contract tests specifically
         working-directory: functions
-        run: npm test contract-validation.test.js
+        run: npm test -- contract-validation.test.js --coverage=false
 
       - name: Check shared-schemas version
         working-directory: functions
