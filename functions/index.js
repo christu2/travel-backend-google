@@ -5,7 +5,7 @@ const { getFirestore, Timestamp, FieldValue } = require("firebase-admin/firestor
 const { getAuth } = require("firebase-admin/auth");
 const { getMessaging } = require("firebase-admin/messaging");
 const { validateTripSubmissionData, validateRecommendationData } = require("./schemas");
-const { generateTripDossierAndDraft, formatDossierEmailHtml, handleCopilotChat } = require("./geminiService");
+const { generateTripDossierAndDraft, handleCopilotChat } = require("./geminiService");
 
 // Initialize Firebase Admin
 initializeApp();
@@ -96,7 +96,7 @@ function applyCorsHeaders(req, res, methods = 'POST, OPTIONS') {
 // Input sanitization helper (for stored plain text)
 const sanitizeString = (input) => {
     if (typeof input !== 'string') return input;
-    return input.trim().replace(/[<>\"'&]/g, '');
+    return input.trim().replace(/[<>"'&]/g, '');
 };
 
 // HTML-escaping helper (prevents HTML/XSS injection in outbound emails)
@@ -709,7 +709,7 @@ async function sendDetailedItineraryNotification(tripId, tripData) {
     
     if (destRec && Array.isArray(destRec.destinations) && destRec.destinations.length > 0) {
         // Modern Destination-Based Itinerary formatting
-        const destinationsHtml = destRec.destinations.map((dest, dIdx) => {
+        const destinationsHtml = destRec.destinations.map((dest) => {
             const hotelsHtml = (dest.accommodationOptions || []).map(acc => {
                 const h = acc.hotel || {};
                 const mapQuery = encodeURIComponent(`${h.name || ''} ${h.location || dest.cityName || ''}`);
