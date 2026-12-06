@@ -5,7 +5,7 @@
  * full AdminDestinationBasedRecommendation JSON) and on-demand itinerary drafts.
  */
 
-const fetch = globalThis.fetch || require('node-fetch');
+const getFetch = () => globalThis.fetch || require('node-fetch');
 
 const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -237,7 +237,7 @@ async function callGemini({ prompt, contents = null, systemInstruction, apiKey, 
         let lastErr;
         for (const targetModel of modelsToTry) {
             const url = `${GEMINI_BASE_URL}/${targetModel}:generateContent?key=${targetKey}`;
-            const resp = await fetch(url, {
+            const resp = await getFetch()(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(buildBodyForModel(targetModel))
@@ -396,6 +396,16 @@ Client Loyalty Points & Miles Balances:
     });
 }
 
+function escapeDossierHtml(input) {
+    if (input === null || input === undefined) return '';
+    return String(input)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 /**
  * Format executive dossier into clean HTML for email notifications
  */
@@ -411,19 +421,19 @@ function formatDossierEmailHtml(dossierData) {
             </h3>
             <div style="background: rgba(255, 255, 255, 0.12); padding: 14px; border-radius: 8px; margin-bottom: 12px;">
                 <h4 style="color: #93c5fd; margin: 0 0 6px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px;">✈️ Flight & Logistics Strategy</h4>
-                <p style="color: #ffffff; margin: 0; font-size: 14px; line-height: 1.5;">${logisticsStrategy || 'Logistical routing calculated.'}</p>
+                <p style="color: #ffffff; margin: 0; font-size: 14px; line-height: 1.5;">${escapeDossierHtml(logisticsStrategy || 'Logistical routing calculated.')}</p>
             </div>
             <div style="background: rgba(255, 255, 255, 0.12); padding: 14px; border-radius: 8px; margin-bottom: 12px;">
                 <h4 style="color: #93c5fd; margin: 0 0 6px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px;">🗺️ Curated Destination Split & Pacing</h4>
-                <p style="color: #ffffff; margin: 0; font-size: 14px; line-height: 1.5;">${destinationSplitSummary || 'Regional pacing generated.'}</p>
+                <p style="color: #ffffff; margin: 0; font-size: 14px; line-height: 1.5;">${escapeDossierHtml(destinationSplitSummary || 'Regional pacing generated.')}</p>
             </div>
             <div style="background: rgba(255, 255, 255, 0.12); padding: 14px; border-radius: 8px; margin-bottom: 12px;">
                 <h4 style="color: #93c5fd; margin: 0 0 6px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px;">🏨 Accommodations</h4>
-                <p style="color: #ffffff; margin: 0; font-size: 14px; line-height: 1.5;">${accommodationHighlights || 'Top options identified.'}</p>
+                <p style="color: #ffffff; margin: 0; font-size: 14px; line-height: 1.5;">${escapeDossierHtml(accommodationHighlights || 'Top options identified.')}</p>
             </div>
             <div style="background: rgba(255, 255, 255, 0.12); padding: 14px; border-radius: 8px;">
                 <h4 style="color: #93c5fd; margin: 0 0 6px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px;">🌲 Activities & Dining</h4>
-                <p style="color: #ffffff; margin: 0; font-size: 14px; line-height: 1.5;">${activitiesHighlights || 'Constraints applied and activities curated.'}</p>
+                <p style="color: #ffffff; margin: 0; font-size: 14px; line-height: 1.5;">${escapeDossierHtml(activitiesHighlights || 'Constraints applied and activities curated.')}</p>
             </div>
         </div>
     `;

@@ -30,9 +30,16 @@ jobs:
         working-directory: functions
         run: npm ci
 
-      - name: Run full Jest suite (schemas, contracts, OWASP security)
+      - name: Run ESLint
+        working-directory: functions
+        run: npm run lint
+
+      - name: Run full Jest suite with coverage thresholds (handlers, Gemini, schemas, contracts, OWASP)
         working-directory: functions
         run: npm test
+
+      - name: Run Firestore Security Rules tests against live Emulator
+        run: npx --yes firebase-tools@14 emulators:exec --only firestore --project wandermint-rules-test "npm --prefix functions run test:rules"
 
       - name: Enforce zero High/Critical production CVEs
         working-directory: functions
