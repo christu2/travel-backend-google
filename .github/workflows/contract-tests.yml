@@ -1,6 +1,8 @@
 name: Contract Tests
 
 on:
+  repository_dispatch:
+    types: [schema-updated]
   pull_request:
     paths:
       - 'functions/schemas.js'
